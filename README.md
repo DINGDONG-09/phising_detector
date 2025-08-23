@@ -1,6 +1,6 @@
 🛡️ Phishing URL Detector
 
-This project is a full-stack application designed to detect and classify potentially malicious or phishing URLs. It integrates real-time threat intelligence with a machine learning model to provide users with accurate and instant URL risk analysis.
+This project is a full-stack application designed to detect and classify potentially malicious or phishing URLs. It integrates real-time threat intelligence with a machine learning model to provide users with instant URL risk analysis.
 
 🔍 What It Does
 
