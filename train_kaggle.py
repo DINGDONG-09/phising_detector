@@ -117,7 +117,7 @@ def train_pipeline_feats(X_urls: pd.Series, y: pd.Series):
     return pipe
 
 
-# ========= Pipeline B: TF-IDF char n-gram (lebih akurat, lebih berat) =========
+
 def train_pipeline_tfidf(X_urls: pd.Series, y: pd.Series):
     from sklearn.pipeline import Pipeline
     from sklearn.feature_extraction.text import TfidfVectorizer
@@ -132,7 +132,7 @@ def train_pipeline_tfidf(X_urls: pd.Series, y: pd.Series):
             analyzer="char",
             ngram_range=(3, 5),
             min_df=2,
-            max_features=300000  # turunkan kalau RAM kecil
+            max_features=300000 
         )),
         ("clf", LogisticRegression(max_iter=600, class_weight="balanced")),
     ])

@@ -7,12 +7,11 @@ from urllib.parse import urlsplit, urlunsplit
 from threading import Lock
 
 OPENPHISH_URL = "https://openphish.com/feed.txt"
-CACHE_TTL = 10 * 60   # seconds (5–15 min recommended)
-REQUEST_TIMEOUT = 15  # seconds
-
+CACHE_TTL = 10 * 60  
+REQUEST_TIMEOUT = 15
 _cache = {
     "ts": 0.0,
-    "urls": set(),    # normalized URLs
+    "urls": set(),   
     "raw_count": 0,
     "err": None,
 }
@@ -70,7 +69,7 @@ def cache_info() -> dict:
             "last_error": _cache["err"],
         }
 
-# Debug helpers
+
 def sample(n: int = 5):
     _refresh_if_needed()
     with _lock:

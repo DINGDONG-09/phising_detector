@@ -1,20 +1,20 @@
-# app.py
+
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 from joblib import load
 import numpy as np
 from pathlib import Path
 
-import vt            # VirusTotal helper
-import feeds         # OpenPhish helper
-from features import url_to_features  # kamu sudah punya
+import vt        
+import feeds       
+from features import url_to_features  
 
-THRESHOLD = 0.80  # konservatif untuk kurangi false positive
+THRESHOLD = 0.80  
 
 app = Flask(__name__)
-CORS(app, resources={r"/api/*": {"origins": "*"}})  # batasi origin saat production
+CORS(app, resources={r"/api/*": {"origins": "*"}})  
 
-# Load model (absolute path agar stabil)
+
 MODEL_PATH = Path(__file__).parent / "model" / "url_model.joblib"
 try:
     MODEL = load(MODEL_PATH)
@@ -30,10 +30,10 @@ def api_check():
     if not url:
         return jsonify({"error": "Missing url"}), 400
 
-    # 1) VirusTotal dulu
-    vt_result = vt.check(url)  # None jika no-key/timeout/error
+    
+    vt_result = vt.check(url)  
     if vt_result:
-        verdict = vt_result.get("verdict")  # 'malicious' | 'suspicious' | 'harmless'
+        verdict = vt_result.get("verdict")  
         stats = vt_result.get("stats", {})
         if verdict in ("malicious", "suspicious"):
             return jsonify({
@@ -44,9 +44,9 @@ def api_check():
                 "vt_cache": vt.cache_info(),
                 "cache": feeds.cache_info(),
             }), 200
-        # harmless != whitelist → lanjut ke OpenPhish & Model
+        
 
-    # 2) OpenPhish
+    
     try:
         if feeds.is_in_openphish(url):
             return jsonify({
@@ -58,7 +58,7 @@ def api_check():
     except Exception:
         pass
 
-    # 3) Model fallback
+    
     if MODEL is None:
         return jsonify({"error": "Model not available on server",
                         "details": MODEL_LOAD_ERROR}), 500

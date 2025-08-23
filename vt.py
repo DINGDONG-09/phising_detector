@@ -1,10 +1,3 @@
-# vt.py
-# -----------------------------------------------------------
-# VirusTotal URL reputation lookup (VT v3) dengan cache sederhana.
-# - Tidak mem-fetch konten URL target (hanya kirim string ke VT)
-# - Coba GET /urls/{id} (base64url tanpa padding)
-# - Jika belum ada analisis, POST /urls lalu poll /analyses/{id} sebentar
-# -----------------------------------------------------------
 
 import base64
 import time
@@ -17,10 +10,10 @@ load_dotenv()
 VT_API_KEY = os.getenv("VIRUSTOTAL_API_KEY", "").strip()
 VT_BASE = "https://www.virustotal.com/api/v3"
 TIMEOUT = 12
-CACHE_TTL = 10 * 60  # 10 menit
+CACHE_TTL = 10 * 60 
 
 _headers = {"x-apikey": VT_API_KEY} if VT_API_KEY else {}
-_cache: Dict[str, Dict[str, Any]] = {"ts": 0.0, "data": {}}  # { url_norm: {...} }
+_cache: Dict[str, Dict[str, Any]] = {"ts": 0.0, "data": {}}
 
 def _now() -> float:
     return time.time()
@@ -30,7 +23,7 @@ def _b64url_no_pad(s: str) -> str:
     return b.rstrip("=")
 
 def _norm(u: str) -> str:
-    # normalisasi ringan: trim spasi
+    
     return (u or "").strip()
 
 def _cache_get(u: str) -> Optional[Dict[str, Any]]:
@@ -46,7 +39,6 @@ def _cache_set(u: str, payload: Dict[str, Any]) -> None:
     _cache["data"][u] = payload
 
 def _parse_stats(stats: Dict[str, Any]) -> Dict[str, int]:
-    # stats keys: harmless, malicious, suspicious, undetected, timeout
     return {
         "harmless": int(stats.get("harmless", 0)),
         "malicious": int(stats.get("malicious", 0)),
@@ -56,9 +48,7 @@ def _parse_stats(stats: Dict[str, Any]) -> Dict[str, int]:
     }
 
 def _decide(stats: Dict[str, int]) -> str:
-    # kebijakan sederhana: jika ada malicious>0 -> "malicious"
-    # jika suspicious>0 -> "suspicious"
-    # selain itu -> "harmless"
+    
     if stats["malicious"] > 0:
         return "malicious"
     if stats["suspicious"] > 0:
@@ -115,10 +105,10 @@ def check(u: str) -> Optional[Dict[str, Any]]:
         if ce:
             return ce
 
-        # coba GET report dulu
+       
         rep = _get_url_report(norm)
         if rep is None:
-            # belum ada analisis, submit + poll cepat
+            
             rep = _submit_and_poll(norm)
 
         if rep:

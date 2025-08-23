@@ -1,4 +1,4 @@
-# features.py
+
 import math, re
 from urllib.parse import urlparse
 import tldextract
@@ -39,7 +39,7 @@ def url_to_features(url: str):
     is_ip_host   = 1 if has_ip(host) else 0
     tld_sus      = 1 if tld in SUSPICIOUS_TLDS else 0
 
-    # Only look at path+query for suspicious words
+   
     u_l = (path + ("?" + query if query else "")).lower()
     word_hits = sum(1 for w in SUSPICIOUS_WORDS if w in u_l)
 
